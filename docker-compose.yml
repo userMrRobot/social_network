@@ -1,0 +1,60 @@
+
+
+services:
+
+  nginx:
+    image: nginx:latest
+    volumes:
+      - ./:/var/www
+      - ./_docker/nginx/conf.d:/etc/nginx/conf.d
+    ports:
+      - "8801:80"
+    depends_on:
+      - app
+    container_name: proj1_nginx
+
+  app:
+    build:
+      context: .
+      dockerfile: _docker/app/Dockerfile
+    volumes:
+      - ./:/var/www
+    container_name: app_project1
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    volumes:
+      - ./tmp/db:/var/lib/mysql
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+
+
+    ports:
+      - "8101:3306"
+
+    command: mysqld --character-set-server=utf8 --collation-server=utf8_unicode_ci
+
+    container_name: project1_db
+
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: project1_phpmyadmin
+    ports:
+      - "8102:80"
+    environment:
+      PMA_HOST: mysql   # <--- имя сервиса mysql
+#      PMA_HOST: mysql           # Хост MySQL
+#      PMA_USER: root            # Имя пользователя для подключения
+#      PMA_PASSWORD: root   # Пароль для подключения
+#      PMA_PORT: 3306
+    depends_on:
+      - mysql
+
+
+
+
+
+
